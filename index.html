@@ -120,18 +120,20 @@
     }
     .board-grid {
       display: grid;
+      width: 100%;
       grid-template-columns: repeat(4, 1fr);
-      grid-auto-rows: minmax(82px, 1fr);
-      min-height: 360px;
+      grid-template-rows: repeat(4, 92px);
+      grid-auto-rows: 92px;
       gap: 10px;
       perspective: 1000px;
     }
     .card {
+      display: block;
+      position: relative;
       width: 100%;
-      height: 100%;
-      min-height: 82px;
+      height: 92px;
+      min-height: 92px;
       min-width: 0;
-      aspect-ratio: 1 / 1.1;
       padding: 0;
       border: 0;
       border-radius: 9px;
@@ -139,14 +141,18 @@
       cursor: pointer;
       perspective: 700px;
       -webkit-tap-highlight-color: transparent;
+      appearance: none;
+      -webkit-appearance: none;
     }
     .card-inner {
+      display: block;
       position: relative;
       width: 100%;
       height: 100%;
-      min-height: 82px;
+      min-height: 92px;
       border-radius: 9px;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
       transition: transform .38s cubic-bezier(.2,.7,.2,1);
     }
     .card.flipped .card-inner,
@@ -162,6 +168,7 @@
       -webkit-backface-visibility: hidden;
     }
     .card-back {
+      z-index: 2;
       background: #6e6c67;
       transition: background .2s;
     }
@@ -177,9 +184,10 @@
       font-size: 17px;
     }
     .card-front {
+      z-index: 1;
       transform: rotateY(180deg);
       border: 1px solid rgba(255,255,255,.07);
-      background: var(--card);
+      background: #262523;
       font-size: clamp(25px, 5vw, 38px);
     }
     .card.matched .card-front {
@@ -220,7 +228,7 @@
       text-align: right;
     }
     .status.win { color: var(--teal); }
-    @media (max-width: 560px) {
+    @media (max-width: 579px) {
       body { padding: 15px 10px; }
       .modal { padding: 19px 15px; }
       .layout { grid-template-columns: 1fr; gap: 17px; }
@@ -233,12 +241,14 @@
       .sidebar h2 { margin: 0; }
       .game-tab { justify-self: start; }
       .deck-badge { grid-column: 1 / -1; justify-self: start; margin-top: 0; }
-      .board-grid { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(82px, 1fr); min-height: 360px; gap: 8px; }
+      .board-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 76px); grid-auto-rows: 76px; gap: 8px; }
+      .card { width: 100%; height: 76px; min-height: 76px; }
+      .card-inner { height: 100%; min-height: 76px; }
       footer { align-items: flex-start; }
       .status { max-width: 45%; }
     }
     @media (max-width: 360px) {
-      .board-grid { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(82px, 1fr); min-height: 360px; gap: 6px; }
+      .board-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 76px); grid-auto-rows: 76px; gap: 6px; }
       .emblem { width: 27px; height: 27px; font-size: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
