@@ -118,15 +118,20 @@
       font-size: 14px;
       font-weight: 500;
     }
-    .board {
+    .board-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0,1fr));
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: minmax(82px, 1fr);
+      min-height: 360px;
       gap: 10px;
       perspective: 1000px;
     }
     .card {
+      width: 100%;
+      height: 100%;
+      min-height: 82px;
       min-width: 0;
-      aspect-ratio: 1;
+      aspect-ratio: 1 / 1.1;
       padding: 0;
       border: 0;
       border-radius: 9px;
@@ -139,6 +144,7 @@
       position: relative;
       width: 100%;
       height: 100%;
+      min-height: 82px;
       border-radius: 9px;
       transform-style: preserve-3d;
       transition: transform .38s cubic-bezier(.2,.7,.2,1);
@@ -227,12 +233,12 @@
       .sidebar h2 { margin: 0; }
       .game-tab { justify-self: start; }
       .deck-badge { grid-column: 1 / -1; justify-self: start; margin-top: 0; }
-      .board { gap: 8px; }
+      .board-grid { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(82px, 1fr); min-height: 360px; gap: 8px; }
       footer { align-items: flex-start; }
       .status { max-width: 45%; }
     }
     @media (max-width: 360px) {
-      .board { gap: 6px; }
+      .board-grid { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(82px, 1fr); min-height: 360px; gap: 6px; }
       .emblem { width: 27px; height: 27px; font-size: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -265,7 +271,7 @@
             <div class="stat-value" id="moves">0</div>
           </div>
         </div>
-        <div class="board" id="board" role="group" aria-label="Sixteen memory cards"></div>
+        <div class="board-grid" id="board" role="group" aria-label="Sixteen memory cards"></div>
       </section>
     </div>
 
