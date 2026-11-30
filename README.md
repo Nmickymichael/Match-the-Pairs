@@ -44,32 +44,18 @@ Match-the-Pairs/
 
 The game is intentionally self-contained. It uses no external libraries, frameworks, fonts, images, APIs, or asset links. All styling and game logic live in `index.html`.
 
-## Run locally
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/Nmickymichael/Match-the-Pairs.git
-   ```
-
-2. Open the project folder:
-
-   ```bash
-   cd Match-the-Pairs
-   ```
-
-3. Open `index.html` in your browser.
-
 ## Built with
 
 - HTML5
 - CSS3 (including responsive layout and 3D card transforms)
 - Vanilla JavaScript (ES6+)
 
-## Repository
-
-[github.com/Nmickymichael/Match-the-Pairs](https://github.com/Nmickymichael/Match-the-Pairs)
-
 ---
+
+© 2026 Mickoryn. All rights reserved.
+
+## Author
+
+Developed by Mickoryn
 
 © 2026 Mickoryn. All rights reserved.
