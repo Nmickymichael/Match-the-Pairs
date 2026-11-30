@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121211">
+  <meta name="description" content="A cozy dark-mode memory game. Match eight pairs across six randomized emoji decks.">
+  <title>Match the Pairs — Memory Game</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #121211;
+      --panel: #1c1c1a;
+      --stat: #141413;
+      --card: #262523;
+      --teal: #2dd4bf;
+      --muted: #92918a;
+      --line: rgba(255,255,255,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px;
+      display: grid;
+      place-items: center;
+      background: var(--page);
+      color: #f5f5f1;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button { font: inherit; }
+    .modal {
+      width: min(760px, 100%);
+      padding: 26px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.35);
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(17px, 3vw, 21px);
+      font-weight: 650;
+      letter-spacing: -.5px;
+    }
+    .round {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border: 1px solid rgba(45,212,191,.18);
+      border-radius: 999px;
+      background: rgba(45,212,191,.09);
+      color: var(--teal);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 160px minmax(0,1fr);
+      gap: 25px;
+    }
+    .sidebar h2 {
+      margin: 2px 0 17px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .game-tab {
+      padding: 11px 9px;
+      border: 1px solid rgba(45,212,191,.15);
+      border-radius: 7px;
+      background: rgba(45,212,191,.1);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .deck-badge {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: var(--stat);
+      color: #aaa9a2;
+      font-size: 10px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 17px;
+    }
+    .stat {
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--stat);
+    }
+    .stat-label {
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .stat-value {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-value small {
+      color: #74746e;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 10px;
+      perspective: 1000px;
+    }
+    .card {
+      min-width: 0;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      cursor: pointer;
+      perspective: 700px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      transform-style: preserve-3d;
+      transition: transform .38s cubic-bezier(.2,.7,.2,1);
+    }
+    .card.flipped .card-inner,
+    .card.matched .card-inner { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 9px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      background: #6e6c67;
+      transition: background .2s;
+    }
+    .card:hover:not(.flipped):not(.matched) .card-back { background: #7d7b75; }
+    .emblem {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #242320;
+      color: #a5a39c;
+      font-size: 17px;
+    }
+    .card-front {
+      transform: rotateY(180deg);
+      border: 1px solid rgba(255,255,255,.07);
+      background: var(--card);
+      font-size: clamp(25px, 5vw, 38px);
+    }
+    .card.matched .card-front {
+      border-color: rgba(45,212,191,.45);
+      background: #202a27;
+    }
+    .card:focus-visible, .new-game:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 3px;
+    }
+    .card:disabled { cursor: default; }
+    .card:disabled .card-inner { cursor: default; }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 23px;
+    }
+    .new-game {
+      padding: 11px 17px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--teal);
+      color: #102522;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .2s, background .2s;
+    }
+    .new-game:hover { background: #5eead4; transform: translateY(-1px); }
+    .new-game:active { transform: scale(.97); }
+    .status {
+      max-width: 52%;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: right;
+    }
+    .status.win { color: var(--teal); }
+    @media (max-width: 560px) {
+      body { padding: 15px 10px; }
+      .modal { padding: 19px 15px; }
+      .layout { grid-template-columns: 1fr; gap: 17px; }
+      .sidebar {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 10px;
+      }
+      .sidebar h2 { margin: 0; }
+      .game-tab { justify-self: start; }
+      .deck-badge { grid-column: 1 / -1; justify-self: start; margin-top: 0; }
+      .board { gap: 8px; }
+      footer { align-items: flex-start; }
+      .status { max-width: 45%; }
+    }
+    @media (max-width: 360px) {
+      .board { gap: 6px; }
+      .emblem { width: 27px; height: 27px; font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="modal">
+    <header class="topbar">
+      <h1>Play a game while you wait</h1>
+      <div class="round" id="round">Round 1</div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Game navigation">
+        <h2>Games</h2>
+        <div class="game-tab" aria-current="page">◆ Match the pairs</div>
+        <div class="deck-badge" id="deck">Deck: Classic</div>
+      </aside>
+
+      <section class="game-area" aria-label="Memory card game">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Pairs matched</div>
+            <div class="stat-value"><span id="pairs">0</span><small>/8</small></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Total moves</div>
+            <div class="stat-value" id="moves">0</div>
+          </div>
+        </div>
+        <div class="board" id="board" role="group" aria-label="Sixteen memory cards"></div>
+      </section>
+    </div>
+
+    <footer>
+      <button class="new-game" id="newGame" type="button">New random deck ↻</button>
+      <div class="status" id="status" role="status" aria-live="polite">Find all 8 matching pairs.</div>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    // Each theme contains ten possible items; eight are selected per round.
+    const themes = {
+      Classic: ["🏳️‍🌈", "🐶", "🤩", "🎉", "🙀", "🦦", "🏔️", "🦖", "🦊", "🚀"],
+      Space: ["🚀", "🪐", "🛸", "👾", "☄️", "🌙", "⭐", "🛰️", "🌌", "🔭"],
+      Food: ["🍕", "🍔", "🌮", "🍣", "🍩", "🍉", "🥑", "🍿", "🧁", "🍓"],
+      Wildlife: ["🦁", "🐘", "🦒", "🦓", "🐆", "🦩", "🐊", "🦜", "🦋", "🐬"],
+      "Tech & Gaming": ["🎮", "🕹️", "💻", "🎧", "🔋", "⚡", "🤖", "📱", "⌨️", "🏆"],
+      Sports: ["⚽", "🏀", "🏎️", "🥊", "🎾", "🏅", "🎯", "🏐", "♟️", "🚴"]
+    };
+
+    const board = document.getElementById("board");
+    const pairsDisplay = document.getElementById("pairs");
+    const movesDisplay = document.getElementById("moves");
+    const roundDisplay = document.getElementById("round");
+    const deckDisplay = document.getElementById("deck");
+    const statusDisplay = document.getElementById("status");
+    const newGameButton = document.getElementById("newGame");
+
+    let round = 1;
+    let moves = 0;
+    let matchedPairs = 0;
+    let flippedCards = [];
+    let lockBoard = false;
+    let previousTheme = null;
+    let mismatchTimer = null;
+    let nextRoundTimer = null;
+
+    // Fisher-Yates shuffle: returns a shuffled copy without mutating the source.
+    function shuffle(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function chooseTheme() {
+      const available = Object.keys(themes).filter(name => name !== previousTheme);
+      const selected = available[Math.floor(Math.random() * available.length)];
+      previousTheme = selected;
+      return selected;
+    }
+
+    function createDeck() {
+      const theme = chooseTheme();
+      const selected = shuffle(themes[theme]).slice(0, 8);
+      return { theme, cards: shuffle([...selected, ...selected]) };
+    }
+
+    function makeCard(emoji, index) {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card";
+      card.dataset.emoji = emoji;
+      card.dataset.index = String(index);
+      card.setAttribute("aria-label", `Face-down card ${index + 1}`);
+      card.setAttribute("aria-pressed", "false");
+
+      const inner = document.createElement("span");
+      inner.className = "card-inner";
+
+      const back = document.createElement("span");
+      back.className = "card-face card-back";
+      back.setAttribute("aria-hidden", "true");
+
+      const emblem = document.createElement("span");
+      emblem.className = "emblem";
+      emblem.textContent = "✦";
+      back.appendChild(emblem);
+
+      const front = document.createElement("span");
+      front.className = "card-face card-front";
+      front.textContent = emoji;
+      front.setAttribute("aria-hidden", "true");
+
+      inner.append(back, front);
+      card.appendChild(inner);
+      card.addEventListener("click", () => flipCard(card));
+      return card;
+    }
+
+    function startGame() {
+      clearTimeout(mismatchTimer);
+      clearTimeout(nextRoundTimer);
+      mismatchTimer = null;
+      nextRoundTimer = null;
+
+      moves = 0;
+      matchedPairs = 0;
+      flippedCards = [];
+      lockBoard = false;
+
+      pairsDisplay.textContent = "0";
+      movesDisplay.textContent = "0";
+      roundDisplay.textContent = `Round ${round}`;
+      statusDisplay.textContent = "Find all 8 matching pairs.";
+      statusDisplay.classList.remove("win");
+
+      const deck = createDeck();
+      deckDisplay.textContent = `Deck: ${deck.theme}`;
+      board.replaceChildren(...deck.cards.map(makeCard));
+    }
+
+    function flipCard(card) {
+      if (
+        lockBoard ||
+        card.classList.contains("flipped") ||
+        card.classList.contains("matched")
+      ) return;
+
+      card.classList.add("flipped");
+      card.setAttribute("aria-pressed", "true");
+      card.setAttribute("aria-label", `Revealed ${card.dataset.emoji}`);
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        moves += 1;
+        movesDisplay.textContent = String(moves);
+        lockBoard = true;
+        compareCards();
+      }
+    }
+
+    function compareCards() {
+      const [first, second] = flippedCards;
+
+      if (first.dataset.emoji === second.dataset.emoji) {
+        first.classList.add("matched");
+        second.classList.add("matched");
+        first.disabled = true;
+        second.disabled = true;
+        first.setAttribute("aria-label", `Matched ${first.dataset.emoji}`);
+        second.setAttribute("aria-label", `Matched ${second.dataset.emoji}`);
+
+        matchedPairs += 1;
+        pairsDisplay.textContent = String(matchedPairs);
+        flippedCards = [];
+        lockBoard = false;
+        statusDisplay.textContent = "Nice match! Keep going ✨";
+
+        if (matchedPairs === 8) handleWin();
+        return;
+      }
+
+      statusDisplay.textContent = "Not quite! Try again.";
+      mismatchTimer = window.setTimeout(() => {
+        for (const card of flippedCards) {
+          card.classList.remove("flipped");
+          card.setAttribute("aria-pressed", "false");
+          card.setAttribute("aria-label", `Face-down card ${Number(card.dataset.index) + 1}`);
+        }
+        flippedCards = [];
+        lockBoard = false;
+        mismatchTimer = null;
+        statusDisplay.textContent = "Find all 8 matching pairs.";
+      }, 700);
+    }
+
+    function handleWin() {
+      lockBoard = true;
+      statusDisplay.textContent = `Won in ${moves} moves! Dealing new deck...`;
+      statusDisplay.classList.add("win");
+
+      round += 1;
+      nextRoundTimer = window.setTimeout(startGame, 1800);
+    }
+
+    newGameButton.addEventListener("click", () => {
+      round += 1;
+      startGame();
+    });
+
+    startGame();
+  </script>
+</body>
+</html>
